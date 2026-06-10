@@ -530,6 +530,22 @@ func TestCarriageReturnInRender(t *testing.T) {
 	}
 }
 
+func TestInlineReplacesNewlinesWithSpaces(t *testing.T) {
+	t.Parallel()
+
+	// Inline mode should join multi-line text with spaces, not concatenate.
+	// See: https://github.com/charmbracelet/lipgloss/issues/116
+	style := NewStyle().Inline(true)
+	got := style.Render("hello\nworld")
+
+	if !strings.Contains(got, "hello world") {
+		t.Errorf("inline mode should replace newlines with spaces; got %q", got)
+	}
+	if strings.Contains(got, "helloworld") {
+		t.Errorf("inline mode should not concatenate words; got %q", got)
+	}
+}
+
 func TestWidth(t *testing.T) {
 	tests := []struct {
 		name  string
